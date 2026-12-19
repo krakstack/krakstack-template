@@ -4,12 +4,18 @@ import {
   usePermissions,
 } from "@krak-stack/auth/auth-provider/react";
 import { EventQueryStandard } from "@krak-stack/registry/events/schema";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, flow } from "effect";
 import { Query } from "effect/ui";
 import { SidebarPageHeader } from "@krak-stack/registry/sidebar-layout/react";
 import { OrganizationAuditLog } from "@/services/audit/client/table";
 import { m } from "@/paraglide/messages";
 import { Access } from "@/services/auth/access";
+
+const loadActiveOrganization = flow(
+  GetActiveAuthOrganization.get.bind(GetActiveAuthOrganization),
+  Effect.provide(Layer.merge(GetActiveAuthOrganization.live, Query.layer())),
+  Effect.runPromise,
+);
 
 const AuditPage = () => {
   const permissions = usePermissions();
@@ -37,13 +43,7 @@ export const Route = createFileRoute("/admin/audit")({
   beforeLoad: async ({ context }) => {
     const organizationId = context.session.session.activeOrganizationId;
     if (!organizationId) throw redirect({ to: "/admin" });
-    const organization = await Effect.runPromise(
-      GetActiveAuthOrganization.get({ organizationId }).pipe(
-        Effect.provide(
-          Layer.merge(GetActiveAuthOrganization.live, Query.layer()),
-        ),
-      ),
-    );
+    const organization = await loadActiveOrganization({ organizationId });
     const member = organization?.members.find(
       (member) => member.userId === context.session.user.id,
     );

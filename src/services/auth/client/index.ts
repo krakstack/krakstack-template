@@ -1,6 +1,6 @@
 import { GetAuthSession } from "@krak-stack/auth/auth-provider/react";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { Effect, Layer, Redacted } from "effect";
+import { Effect, Layer, Redacted, flow } from "effect";
 import { Query } from "effect/ui";
 
 const appBaseUrl = createIsomorphicFn()
@@ -31,10 +31,11 @@ export const authCallbackUrl = createIsomorphicFn()
     return `${url.pathname}${url.search}${url.hash}`;
   });
 
-export const getAuthSession = () =>
-  Effect.runPromise(
-    GetAuthSession.get({ baseUrl: appBaseUrl() }).pipe(
-      Effect.map(Redacted.value),
-      Effect.provide(Layer.merge(GetAuthSession.live, Query.layer())),
-    ),
-  );
+const readSession = flow(
+  GetAuthSession.get.bind(GetAuthSession),
+  Effect.map(Redacted.value),
+  Effect.provide(Layer.merge(GetAuthSession.live, Query.layer())),
+  Effect.runPromise,
+);
+
+export const getAuthSession = () => readSession({ baseUrl: appBaseUrl() });
