@@ -45,7 +45,6 @@
     "@effect/tsgo": "0.63.0",
     "@effect/vitest": "4.2.0",
     "@inlang/paraglide-js": "^2.25.0",
-    "@oxlint/plugins": "^1.80.0",
     "@playwright/test": "^1.64.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
